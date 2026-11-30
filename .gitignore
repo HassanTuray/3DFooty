@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+
+# Downloaded / generated, can be recreated
+sam_b.pt
+scripts/tmp_images/
+tracks/
+cloud/
+
+# SoccerNet footage is licensed for non-commercial research only and must not be
+# redistributed: keep the clips and any frames copied from them out of git.
+# (The generated labels for those frames are our own and are kept.)
+videos/
+dataset/images/*sngs*

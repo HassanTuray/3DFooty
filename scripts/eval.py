@@ -5,51 +5,54 @@ import random
 import yaml
 import cv2
 
-IMAGE_DIR = r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images"
-LABEL_DIR = r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\labels"
-TEMP_DIR = r"C:\Users\Hassa\Coding\Projects\3dfooty\scripts\tmp_images"
+# Project root (the folder above scripts/), so paths work wherever the repo is cloned
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+IMAGE_DIR = os.path.join(PROJECT_ROOT, "dataset", "images")
+LABEL_DIR = os.path.join(PROJECT_ROOT, "dataset", "labels")
+TEMP_DIR = os.path.join(PROJECT_ROOT, "scripts", "tmp_images")
 
 random.seed(42)
 
 image_paths = os.listdir(IMAGE_DIR)
 
-model = YOLO(r"C:\Users\Hassa\Coding\Projects\3dfooty\runs\pose\model2_vertical_fine_tuned-2\weights\best.pt")
+model = YOLO(os.path.join(PROJECT_ROOT, "runs", "pose", "model2_vertical_fine_tuned-2", "weights", "best.pt"))
 
 dataset1_filter = (lambda x: not ("frame" in x or "screenshot" in x or "dila" in x))
 dataset2_filter = (lambda x: "frame" in x)
 dataset3_filter = (lambda x: "screenshot" in x or "dila" in x)
 
 dataset1 = [
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\0a2d9b_2_12.png",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\0a2d9b_6_11.png",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\2e57b9_3_1.png",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\08fd33_0_9.png",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\ec783a_7_3.png"
+    os.path.join(PROJECT_ROOT, "dataset", "images", "0a2d9b_2_12.png"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "0a2d9b_6_11.png"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "2e57b9_3_1.png"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "08fd33_0_9.png"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "ec783a_7_3.png")
 ]
 
 dataset2 = [
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\frame_0_1.jpg",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\frame_0_3.jpg",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\frame_0_5.jpg",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\frame_0_22.jpg",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\frame_0_30.jpg",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\frame_0_76.jpg",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\frame_1_18.jpg",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\frame_2_1.jpg",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\frame_2_10.jpg",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\frame_2_12.jpg",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\frame_2_62.jpg",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\frame_2_87.jpg",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\frame_2_100.jpg"
+    os.path.join(PROJECT_ROOT, "dataset", "images", "frame_0_1.jpg"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "frame_0_3.jpg"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "frame_0_5.jpg"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "frame_0_22.jpg"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "frame_0_30.jpg"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "frame_0_76.jpg"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "frame_1_18.jpg"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "frame_2_1.jpg"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "frame_2_10.jpg"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "frame_2_12.jpg"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "frame_2_62.jpg"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "frame_2_87.jpg"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "frame_2_100.jpg")
 ]
 
 dataset3 = [
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\dila_samtr1.jpg",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\dila_samtr6.jpg",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\dila_samtr8.jpg",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\dila_samtr45.jpg",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\dila_samtr12.jpg",
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\screenshot_19.jpg"
+    os.path.join(PROJECT_ROOT, "dataset", "images", "dila_samtr1.jpg"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "dila_samtr6.jpg"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "dila_samtr8.jpg"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "dila_samtr45.jpg"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "dila_samtr12.jpg"),
+    os.path.join(PROJECT_ROOT, "dataset", "images", "screenshot_19.jpg")
 ]
 
 SKELETON_CONNECTIONS = [
@@ -144,7 +147,7 @@ def validate_dataset(
     else:
         raise ValueError("dataset_number must be 1, 2, or 3")
 
-    with open(r"C:\Users\Hassa\Coding\Projects\3dfooty\model_configs\model1\data.yaml", "r") as f:
+    with open(os.path.join(PROJECT_ROOT, "model_configs", "model1", "data.yaml"), "r") as f:
         data = yaml.safe_load(f)
 
     kpt_names = data["kpt_names"]

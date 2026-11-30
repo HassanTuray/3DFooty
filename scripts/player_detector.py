@@ -1,5 +1,10 @@
-from ultralyics import YOLO
-player_detector = r"C:\Users\Hassa\Coding\Projects\3dfooty\player_detector.pt"
+from ultralytics import YOLO
+import os
+
+# Project root (the folder above scripts/), so paths work wherever the repo is cloned
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+player_detector = os.path.join(PROJECT_ROOT, "player_detector.pt")
 
 model = YOLO(player_detector)
 

@@ -1,8 +1,12 @@
 from ultralytics import YOLO
+import os
 
-model = YOLO(r"C:\Users\Hassa\Coding\Projects\3dfooty\runs\pose\model1-6\weights\best.pt")
+# Project root (the folder above scripts/), so paths work wherever the repo is cloned
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-results = model(r"C:\Users\Hassa\Coding\Projects\3dfooty\birds_eye_view_field.png")
+model = YOLO(os.path.join(PROJECT_ROOT, "runs", "pose", "model1-6", "weights", "best.pt"))
+
+results = model(os.path.join(PROJECT_ROOT, "birds_eye_view_field.png"))
 
 for result in results:
     result.show()

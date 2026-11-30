@@ -1,31 +1,36 @@
+"""Strip Roboflow's hash suffix from an export's file names.
+
+Roboflow exports files as e.g. screenshot_71_jpg.rf.600cdb10....jpg; this renames
+them back to screenshot_71.jpg (and the matching .txt labels).
+
+Usage:
+    python scripts/remove_hash.py "<export folder>"
+
+where the export folder contains images/ and labels/, e.g.
+    "C:/Users/<you>/Downloads/Soccer Field Keypoints Detection.v6i.yolov5pytorch/train"
+"""
 import os
-
-IMAGE_DIR = r"C:\Users\Hassa\Downloads\Soccer Field Keypoints Detection.v6i.yolov5pytorch\train\images"
-LABEL_DIR = r"C:\Users\Hassa\Downloads\Soccer Field Keypoints Detection.v6i.yolov5pytorch\train\labels"
-
-image_paths = os.listdir(IMAGE_DIR)
-label_paths = os.listdir(LABEL_DIR)
-
-def clean_images():
-    for image_path in image_paths:
-        if "png" in image_path:
-            new_name = image_path.split("_png.rf.")[0] + ".png"
-        else:
-            new_name = image_path.split("_jpg.rf.")[0] + ".jpg"
-        
-        os.rename(os.path.join(IMAGE_DIR, image_path), os.path.join(IMAGE_DIR, new_name))
-
-def clean_labels():
-    for label_path in label_paths:
-        if "png" in label_path:
-            new_name = label_path.split("_png.rf.")[0] + ".txt"
-        else:
-            new_name = label_path.split("_jpg.rf.")[0] + ".txt"
-        
-        os.rename(os.path.join(LABEL_DIR, label_path), os.path.join(LABEL_DIR, new_name))
-
-clean_images()
-clean_labels()
+import sys
 
 
+def clean_name(name, label=False):
+    for ext in ("png", "jpg"):
+        marker = f"_{ext}.rf."
+        if marker in name:
+            return name.split(marker)[0] + (".txt" if label else "." + ext)
+    return name                                   # no Roboflow hash: leave as is
 
+
+def clean_folder(folder, label=False):
+    for name in os.listdir(folder):
+        new_name = clean_name(name, label)
+        if new_name != name:
+            os.rename(os.path.join(folder, name), os.path.join(folder, new_name))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit(__doc__)
+    export = sys.argv[1]
+    clean_folder(os.path.join(export, "images"))
+    clean_folder(os.path.join(export, "labels"), label=True)

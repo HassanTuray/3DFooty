@@ -1,8 +1,11 @@
 import os
 import cv2
 
-IMAGE_DIR = r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images"
-LABEL_DIR = r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\labels"
+# Project root (the folder above scripts/), so paths work wherever the repo is cloned
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+IMAGE_DIR = os.path.join(PROJECT_ROOT, "dataset", "images")
+LABEL_DIR = os.path.join(PROJECT_ROOT, "dataset", "labels")
 
 def rotate_image(image_path, rotation):
     image = cv2.imread(image_path)
@@ -134,11 +137,33 @@ def rotate_label(label_path, rotation):
 
     return output_path
 
-def rotate_images():
-    image_paths = os.listdir(IMAGE_DIR)
+PREFIXES = ("rotated_90_", "rotated_270_", "rotated_180_")
 
-    for image_path in image_paths:
-        if not ("frame" in image_path or "screenshot" in image_path or "dila" in image_path):
-            rotate_image(os.path.join(IMAGE_DIR, image_path), cv2.ROTATE_90_COUNTERCLOCKWISE)
-            rotate_label(os.path.join(LABEL_DIR, image_path[:-4]+".txt"), cv2.ROTATE_90_COUNTERCLOCKWISE)
-rotate_images()
+def rotate_images(rotation=cv2.ROTATE_90_COUNTERCLOCKWISE):
+    '''Add a rotated copy of every original image that doesn't have one yet.
+
+    Safe to rerun: skips images that are themselves rotated copies, images that
+    already have this rotation, and images without a label.'''
+    prefix = {cv2.ROTATE_90_CLOCKWISE: "rotated_90_", cv2.ROTATE_90_COUNTERCLOCKWISE: "rotated_270_",
+              cv2.ROTATE_180: "rotated_180_"}[rotation]
+    existing = set(os.listdir(IMAGE_DIR))
+    added = 0
+
+    for image_path in sorted(existing):
+        if image_path.startswith(PREFIXES):
+            continue
+        if "frame" in image_path or "screenshot" in image_path or "dila" in image_path:
+            continue
+        if prefix + image_path in existing:
+            continue
+        label_path = os.path.join(LABEL_DIR, os.path.splitext(image_path)[0] + ".txt")
+        if not os.path.exists(label_path):
+            continue
+        rotate_image(os.path.join(IMAGE_DIR, image_path), rotation)
+        rotate_label(label_path, rotation)
+        added += 1
+
+    print(f"Added {added} {prefix}* images and labels")
+
+if __name__ == "__main__":
+    rotate_images()

@@ -1,53 +1,56 @@
+from collections import defaultdict
 from pathlib import Path
 import random
-import cv2
+import re
 import os
 
+# Project root (the folder above scripts/), so paths work wherever the repo is cloned
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 IMAGES_DIR = Path(
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images"
+    os.path.join(PROJECT_ROOT, "dataset", "images")
 )
 
 LABELS_DIR = Path(
-    r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\labels"
+    os.path.join(PROJECT_ROOT, "dataset", "labels")
 )
 
 file_extensions = [".jpg", ".jpeg", ".png"]
 
+# augment.py names its copies "rotated_<deg>_<original name>"
+ROTATION_PREFIX = re.compile(r"^(rotated_\d+_)+")
+
 random.seed(42)
+
+def source_image(image_name):
+    '''Name of the original image an augmented copy was made from (itself if not augmented).'''
+    return ROTATION_PREFIX.sub("", image_name)
 
 def split_data(train_dir, split=0.7):
     '''
-    1. Randomize labels in label dir
-    2. Move data to correct folders
-        - calculate split point
-        - create file to write to in the train dir
-        - Iterate through randomize list up till split point
-            - get the corresponding image from the label
-            - write file paths to the correct file 
+    1. Collect every image that has a label
+    2. Group each original image with its rotated copies
+    3. Shuffle the groups and put whole groups into train or val, so a rotated
+       copy of a validation image never ends up in the training set
+    4. Write the image paths to train.txt and val.txt in train_dir
     '''
 
     label_path_list = os.listdir(LABELS_DIR)
     annotation_set = set(map(lambda x: x[:-4], label_path_list))
     image_path_list = os.listdir(IMAGES_DIR)
 
-    # image_path_list = []
-
-    # for image in image_path_list1:
-    #     if "frame" in image:
-    #         game = int(image[6:7])
-    #         image_num = int(image[8:][:-4])
-    #         if image_num <= 100 and game == 0:
-    #             image_path_list.append(image)
-
-    annotated_image_path_list = []
+    groups = defaultdict(list)
     for image_path in image_path_list:
         if image_path[:-4] in annotation_set:
-            annotated_image_path_list.append(image_path)
+            groups[source_image(image_path)].append(image_path)
 
-    random.shuffle(annotated_image_path_list)
+    group_names = sorted(groups)
+    random.shuffle(group_names)
 
-    split_index = len(annotated_image_path_list) * split
+    total_images = sum(len(images) for images in groups.values())
+    split_index = total_images * split
 
+    os.makedirs(train_dir, exist_ok=True)
     train_text = os.path.join(train_dir, "train.txt")
     val_text = os.path.join(train_dir, "val.txt")
 
@@ -56,16 +59,12 @@ def split_data(train_dir, split=0.7):
         open(val_text, "w") as val_file
     ):
         file_count = 0
-        for image_path in annotated_image_path_list:
-            
-            label_path = image_path[:-4] + ".txt"
+        for group_name in group_names:
+            out_file = train_file if file_count < split_index else val_file
 
-            if (file_count < split_index):
-                train_file.write(os.path.join(IMAGES_DIR, image_path) + "\n")
-            else:
-                val_file.write(os.path.join(IMAGES_DIR, image_path) + "\n")
-            
-            file_count += 1
+            for image_path in sorted(groups[group_name]):
+                out_file.write(os.path.join(IMAGES_DIR, image_path) + "\n")
+                file_count += 1
 
-split_data(r"C:\Users\Hassa\Coding\Projects\3dfooty\model_configs\model3")
-
+if __name__ == "__main__":
+    split_data(os.path.join(PROJECT_ROOT, "model_configs", "model4"))

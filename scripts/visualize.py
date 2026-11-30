@@ -3,9 +3,12 @@ from PIL import Image, ImageDraw
 import uuid
 import os
 
-DATASET_PATH = r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset"
-IMAGE_DIR = r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images"
-LABEL_DIR = r"C:\Users\Hassa\Coding\Projects\3dfooty\dataset\labels"
+# Project root (the folder above scripts/), so paths work wherever the repo is cloned
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+DATASET_PATH = os.path.join(PROJECT_ROOT, "dataset")
+IMAGE_DIR = os.path.join(PROJECT_ROOT, "dataset", "images")
+LABEL_DIR = os.path.join(PROJECT_ROOT, "dataset", "labels")
 
 def overlay_yolo_keypoints(image_path):
     image_name = os.path.basename(image_path)
@@ -81,7 +84,9 @@ def overlay_yolo_keypoints(image_path):
                 fill="yellow"
             )
 
-    image_name = r"C:\Users\Hassa\Coding\Projects\3dfooty\scripts\tmp_images" + f"\{uuid.uuid4()}" + ".jpg"
+    out_dir = os.path.join(PROJECT_ROOT, "scripts", "tmp_images")
+    os.makedirs(out_dir, exist_ok=True)
+    image_name = os.path.join(out_dir, f"{uuid.uuid4()}.jpg")
     image.save(image_name)
 
     return image
@@ -90,6 +95,6 @@ for image_path in os.listdir(IMAGE_DIR):
     if not ("frame" in image_path or "screenshot" in image_path or "dila" in image_path) and "rotated" in image_path:
         overlay_yolo_keypoints(os.path.join(IMAGE_DIR, image_path))
 
-# C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\08fd33_2_11.png
-# C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\frame_0_52.jpg
-# C:\Users\Hassa\Coding\Projects\3dfooty\dataset\images\0a2d9b_2_12.png
+# dataset/images/08fd33_2_11.png
+# dataset/images/frame_0_52.jpg
+# dataset/images/0a2d9b_2_12.png

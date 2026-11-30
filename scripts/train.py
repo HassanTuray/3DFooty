@@ -1,18 +1,29 @@
 from ultralytics import YOLO
+import os
+
+# Project root (the folder above scripts/), so paths work wherever the repo is cloned
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def main():
-    model = YOLO(r"C:\Users\Hassa\Coding\Projects\3dfooty\runs\pose\model2_vertical_fine_tuned\weights\best.pt")
+    # Train from scratch: the earlier runs learned from flip-corrupted labels (see fliplr below).
+    model = YOLO(os.path.join(PROJECT_ROOT, "yolo11n-pose.pt"))
 
     model.train(
-        epochs=600,
-        data=r"C:\Users\Hassa\Coding\Projects\3dfooty\model_configs\model2\data.yaml", 
-        name="model2_vertical_fine_tuned",
+        epochs=1000,
+        # Split made by annotations.py with rotated copies kept next to their originals.
+        data=os.path.join(PROJECT_ROOT, "model_configs", "model4", "data.yaml"),
+        name="model4",
         batch=8,
         workers=8,
         device=0,
         lr0=0.01,
         patience=600,
-        mosaic=0.0
+        mosaic=0.0,
+        # Horizontal flips must stay off while the dataset contains rotated images.
+        # flip_idx swaps left/right keypoints, which is only correct for an unrotated
+        # pitch; on a 90-degree-rotated image a horizontal flip swaps the near and far
+        # touchlines instead, so every flipped rotated image gets mislabelled.
+        fliplr=0.0,
     )
 
 if __name__ == "__main__":
